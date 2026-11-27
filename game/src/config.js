@@ -15,8 +15,8 @@ export const PLAYER = {
   width: 66,
   height: 58,
   slideHeight: 30,
-  gravity: 2800,
-  jumpVelocity: -980,
+  gravity: 2400,
+  jumpVelocity: -1150,
   coyote: 0.1,
   buffer: 0.12,
 };
@@ -29,14 +29,14 @@ export const FARMER = { start: 0.62, stumble: 0.24, corn: 0.012, feather: 0.05, 
 
 export const OBSTACLE = {
   /** Minimum travel-time gap between two obstacles, so every pattern is passable. */
-  minGapSeconds: 0.8,
+  minGapSeconds: 1.15,
   interval: 1.05,
   intervalMin: 0.62,
   intervalPerMetre: 0.00028,
   hay: { widthMin: 64, widthMax: 92, height: 46 },
   fence: { width: 30, height: 64 },
-  branch: { width: 130, height: 50, clearance: 46 },
-  oven: { width: 120, height: 72 },
+  branch: { width: 130, height: 54, top: 100, clearance: 46 },
+  oven: { width: 110, height: 72 },
 };
 
 export const CORN = { size: 26, points: 10 };

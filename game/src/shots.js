@@ -3,6 +3,7 @@
 // (jump the obstacle ahead, slide under a low branch), so the frame is what a short game
 // really looks like and the same seed always gives the same frame.
 import { FIELD, STEP } from './config.js';
+import { createRandom } from './random.js';
 import { EVENT_OVER, obstacleNeedsSlide } from './world.js';
 import { SCREEN_ESCAPED, SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
 
@@ -12,8 +13,10 @@ const END_LIMIT_SECONDS = 600;
 const ESCAPE_LIMIT_SECONDS = 600;
 /** How far ahead, in seconds, the autopilot reacts: the play scene's pilot is sharp, the
  *  end scene's is slow, so it is caught out once the pace picks up, as a hurried player is. */
-const HORIZON_PLAY = 0.42;
-const HORIZON_END = 0.16;
+const HORIZON_PLAY = 0.3;
+const HORIZON_END = 0.14;
+/** The end scene's pilot is hurried and misses about half its reactions outright. */
+const END_MISS_CHANCE = 0.5;
 
 /**
  * The next obstacle the turkey must deal with, and how long until it arrives. Returns
@@ -30,7 +33,10 @@ function autopilot(state, horizon) {
   }
   if (nearest === null) return { jump: false, slide: false };
   const arrival = (nearest.x - (player.x + player.width)) / speed;
-  if (arrival < 0 || arrival > horizon) return { jump: false, slide: false };
+  // Clamp at zero: a wide obstacle (a branch) still overlaps the turkey after its
+  // leading edge has passed, and the slide must be held until it has fully passed.
+  const clamped = Math.max(0, arrival);
+  if (clamped > horizon) return { jump: false, slide: false };
   if (!player.onGround) return { jump: false, slide: false };
   if (obstacleNeedsSlide(nearest.kind)) return { jump: false, slide: true };
   return { jump: true, slide: false };
@@ -58,8 +64,10 @@ export function stageShot(name, world) {
   }
   const limit = name === 'end' ? END_LIMIT_SECONDS : PLAY_SECONDS;
   const horizon = name === 'end' ? HORIZON_END : HORIZON_PLAY;
+  const missRandom = createRandom(0xc0ffee);
   for (let index = 0; index < limit / STEP; index += 1) {
-    const decision = autopilot(world.state, horizon);
+    let decision = autopilot(world.state, horizon);
+    if (name === 'end' && missRandom() < END_MISS_CHANCE) decision = { jump: false, slide: false };
     if (world.step(STEP, decision.jump, decision.slide, false) & EVENT_OVER) break;
   }
   const over = world.state.over === 'caught';

@@ -319,6 +319,13 @@ export function createRenderer(canvas) {
 
   function drawBranch(item, elapsed) {
     // A low branch the turkey must slide under, with a carving knife dangling from it.
+    // A vine holds the branch up from the top of the field.
+    context.strokeStyle = '#5d4a2e';
+    context.lineWidth = 5;
+    context.beginPath();
+    context.moveTo(item.x + item.width - 16, item.y + 8);
+    context.lineTo(item.x + item.width - 22, 0);
+    context.stroke();
     context.fillStyle = '#5d4a2e';
     context.fillRect(item.x, item.y, item.width, 16);
     context.fillStyle = PALETTE.hillNear;

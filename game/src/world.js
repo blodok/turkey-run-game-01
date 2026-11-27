@@ -193,7 +193,10 @@ export function createWorld(random) {
       item.height = OBSTACLE.oven.height;
     }
     item.x = FIELD.width + random() * 90;
-    item.y = FIELD.groundY - item.height;
+    // A branch hangs in the air: its box starts above the ground and leaves a 46 px
+    // clearance under the dangling knife, so a sliding turkey passes and a standing
+    // one does not. Everything else sits on the ground.
+    item.y = item.kind === KIND_BRANCH ? FIELD.groundY - OBSTACLE.branch.top : FIELD.groundY - item.height;
     item.active = true;
     item.passed = false;
     // A jumpable obstacle often carries a corn arc over it; a branch carries corn low, under it.
@@ -280,7 +283,9 @@ export function createWorld(random) {
     }
     player.sliding = slideHeld && player.onGround;
     player.height = player.sliding ? PLAYER.slideHeight : PLAYER.height;
-    if (player.sliding) player.y = FIELD.groundY - player.height;
+    // Keep the turkey's feet on the ground when the pose changes: without this the
+    // hitbox dips a frame below the ground the moment a slide ends.
+    if (player.onGround) player.y = FIELD.groundY - player.height;
     player.runPhase += dt * (6 + state.speed / 60);
     if (player.invulnerable > 0) player.invulnerable = Math.max(0, player.invulnerable - dt);
     if (state.stumbleFlash > 0) state.stumbleFlash = Math.max(0, state.stumbleFlash - dt);
